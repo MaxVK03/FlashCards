@@ -5,6 +5,9 @@ const homeView = document.querySelector("#homeView");
 const studyView = document.querySelector("#studyView");
 const deckForm = document.querySelector("#deckForm");
 const deckNameInput = document.querySelector("#deckName");
+const importDeckFile = document.querySelector("#importDeckFile");
+const importDeck = document.querySelector("#importDeck");
+const importStatus = document.querySelector("#importStatus");
 const deckLibrary = document.querySelector("#deckLibrary");
 const backHome = document.querySelector("#backHome");
 const activeDeckName = document.querySelector("#activeDeckName");
@@ -21,6 +24,7 @@ const prevCard = document.querySelector("#prevCard");
 const nextCard = document.querySelector("#nextCard");
 const flipCard = document.querySelector("#flipCard");
 const deckList = document.querySelector("#deckList");
+const exportDeck = document.querySelector("#exportDeck");
 const clearDeck = document.querySelector("#clearDeck");
 
 let decks = loadDecks();
@@ -76,6 +80,83 @@ function normalizeDecks(savedDecks) {
 
 function saveDecks() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(decks));
+}
+
+function filenameFromDeckName(name) {
+  const filename = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  return filename || "flash-card-deck";
+}
+
+function exportCurrentDeck() {
+  const deck = currentDeck();
+  if (!deck?.cards.length) return;
+
+  const exportData = {
+    name: deck.name,
+    cards: deck.cards.map(({ front, back }) => ({ front, back })),
+    exportedAt: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${filenameFromDeckName(deck.name)}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function validateImportedCards(cards) {
+  if (!Array.isArray(cards)) return [];
+
+  return cards
+    .map((card) => ({
+      front: String(card?.front || "").trim(),
+      back: String(card?.back || "").trim(),
+      createdAt: Date.now(),
+    }))
+    .filter((card) => card.front && card.back);
+}
+
+function importDeckFromJson(file) {
+  if (!file) {
+    importStatus.textContent = "Choose a JSON file first.";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    try {
+      const imported = JSON.parse(String(reader.result || ""));
+      const cards = validateImportedCards(imported.cards);
+
+      if (!cards.length) {
+        importStatus.textContent = "No valid cards found in that file.";
+        return;
+      }
+
+      const fallbackName = file.name.replace(/\.json$/i, "").trim() || "Imported deck";
+      const deckName = typeof imported.name === "string" && imported.name.trim()
+        ? imported.name.trim()
+        : fallbackName;
+      const deck = makeDeck(deckName, cards);
+
+      decks.push(deck);
+      saveDecks();
+      importDeckFile.value = "";
+      importStatus.textContent = "";
+      showStudy(deck.id);
+    } catch {
+      importStatus.textContent = "That file is not valid JSON.";
+    }
+  });
+  reader.addEventListener("error", () => {
+    importStatus.textContent = "Could not read that file.";
+  });
+  reader.readAsText(file);
 }
 
 function currentDeck() {
@@ -236,6 +317,7 @@ function renderCardList() {
 function renderStudy() {
   renderStudyCard();
   renderCardList();
+  exportDeck.disabled = !currentDeck()?.cards.length;
   clearDeck.disabled = !currentDeck()?.cards.length;
 }
 
@@ -258,6 +340,10 @@ deckForm.addEventListener("submit", (event) => {
   saveDecks();
   deckForm.reset();
   showStudy(deck.id);
+});
+
+importDeck.addEventListener("click", () => {
+  importDeckFromJson(importDeckFile.files[0]);
 });
 
 backHome.addEventListener("click", showHome);
@@ -289,6 +375,7 @@ flipCard.addEventListener("click", () => {
 
 prevCard.addEventListener("click", () => moveCard(-1));
 nextCard.addEventListener("click", () => moveCard(1));
+exportDeck.addEventListener("click", exportCurrentDeck);
 
 clearDeck.addEventListener("click", () => {
   const deck = currentDeck();

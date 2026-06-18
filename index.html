@@ -19,6 +19,11 @@
             <input id="deckName" name="deckName" type="text" placeholder="Deck name" required />
             <button class="primary-button" type="submit">Create</button>
           </div>
+          <div class="import-row">
+            <input class="file-input" id="importDeckFile" type="file" accept="application/json,.json" />
+            <button class="ghost-button" id="importDeck" type="button">Import JSON</button>
+          </div>
+          <p class="import-status" id="importStatus" role="status"></p>
         </form>
       </section>
 
@@ -72,7 +77,10 @@
         <section class="deck-list" aria-label="Cards in deck">
           <div class="deck-heading">
             <h2>Cards</h2>
-            <button class="ghost-button" id="clearDeck" type="button">Clear</button>
+            <div class="deck-tools">
+              <button class="ghost-button" id="exportDeck" type="button">Export JSON</button>
+              <button class="ghost-button" id="clearDeck" type="button">Clear</button>
+            </div>
           </div>
           <ul id="deckList"></ul>
         </section>

@@ -311,6 +311,25 @@ button:focus-visible {
   gap: 10px;
 }
 
+.import-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.file-input {
+  padding: 10px 12px;
+}
+
+.import-status {
+  min-height: 1.3em;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .deck-library {
   min-width: 0;
 }
@@ -370,6 +389,11 @@ button:focus-visible {
 
 .deck-heading h2 {
   margin-bottom: 0;
+}
+
+.deck-tools {
+  display: flex;
+  gap: 8px;
 }
 
 .ghost-button {
@@ -474,6 +498,7 @@ ul {
   }
 
   .deck-form-row,
+  .import-row,
   .library-actions {
     grid-template-columns: 1fr;
   }
