@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flash Cards</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="home-shell" id="homeView">
+      <section class="home-header" aria-label="Deck library">
+        <div>
+          <p class="eyebrow">Flash Cards</p>
+          <h1>Your decks</h1>
+        </div>
+        <form class="deck-form" id="deckForm">
+          <label for="deckName">New deck</label>
+          <div class="deck-form-row">
+            <input id="deckName" name="deckName" type="text" placeholder="Deck name" required />
+            <button class="primary-button" type="submit">Create</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="deck-library" aria-label="Available decks">
+        <ul class="deck-grid" id="deckLibrary"></ul>
+      </section>
+    </main>
+
+    <main class="app-shell is-hidden" id="studyView">
+      <section class="study-panel" aria-label="Study flash cards">
+        <div class="topbar">
+          <div>
+            <button class="back-home" id="backHome" type="button">← Decks</button>
+            <p class="eyebrow">Flash Cards</p>
+            <h1 id="activeDeckName">Build and study your deck</h1>
+          </div>
+          <div class="counter" id="cardCounter">0 cards</div>
+        </div>
+
+        <button class="flashcard" id="flashcard" type="button" aria-label="Flip current card">
+          <span class="card-face card-front" id="cardFront">Add a card to begin.</span>
+          <span class="card-face card-back">
+            <span class="back-reference" id="backReference">Add a card to begin.</span>
+            <span class="back-answer" id="cardBack">The back side will appear here.</span>
+          </span>
+        </button>
+
+        <div class="study-actions" aria-label="Card controls">
+          <button class="icon-button" id="prevCard" type="button" aria-label="Previous card" title="Previous card">
+            <span aria-hidden="true">‹</span>
+          </button>
+          <button class="text-button" id="flipCard" type="button">Flip</button>
+          <button class="icon-button" id="nextCard" type="button" aria-label="Next card" title="Next card">
+            <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="editor-panel" aria-label="Add a flash card">
+        <form id="cardForm">
+          <h2>Add a card</h2>
+          <label for="frontText">Front</label>
+          <textarea id="frontText" name="frontText" rows="5" placeholder="Question, term, or prompt" required></textarea>
+
+          <label for="backText">Back</label>
+          <textarea id="backText" name="backText" rows="5" placeholder="Answer, definition, or notes" required></textarea>
+
+          <button class="primary-button" type="submit">Add card</button>
+        </form>
+
+        <section class="deck-list" aria-label="Cards in deck">
+          <div class="deck-heading">
+            <h2>Cards</h2>
+            <button class="ghost-button" id="clearDeck" type="button">Clear</button>
+          </div>
+          <ul id="deckList"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
